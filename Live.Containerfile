@@ -1,40 +1,42 @@
 # FiveLab OS Live demo image.
-# Boots the FiveLab desktop from a read-only SquashFS on USB.
-# Any changes during the session live in a temporary RAM overlay and vanish on shutdown.
-FROM localhost/fivelab-os:latest
+# This boots a read-only SquashFS from USB with a temporary RAM overlay.
+# No installer is included; internal disks are not modified by the Live session.
+FROM localhost/fivelab-os:latest AS fivelab
 
-RUN dnf5 install -y \
-    dracut-live \
-    livesys-scripts \
-    grub2-efi-x64-cdboot \
-    grub2-pc-modules \
-    grub2-common \
-    jq \
-    && dnf5 clean all
+FROM ghcr.io/ublue-os/bazzite:stable
 
-# Titanoboa expects EFI boot files in /boot/efi.
+# Bring FiveLab branding and read-only hardware diagnostics into the Live desktop.
+COPY --from=fivelab /usr/share/fivelab-os /usr/share/fivelab-os
+COPY --from=fivelab /usr/share/backgrounds/fivelab-os /usr/share/backgrounds/fivelab-os
+COPY --from=fivelab /usr/share/applications/fivelab-hardware-report.desktop /usr/share/applications/fivelab-hardware-report.desktop
+COPY --from=fivelab /usr/share/icons/hicolor/scalable/apps/fivelab-os.svg /usr/share/icons/hicolor/scalable/apps/fivelab-os.svg
+COPY --from=fivelab /usr/bin/fivelab-hardware-report /usr/bin/fivelab-hardware-report
+
+# Titanoboa's Live ISO contract and UEFI boot files.
+RUN dnf install -y grub2-efi-x64-cdboot grub2-pc-modules grub2-common jq && dnf clean all
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
-# Live ISO contract.
-RUN mkdir -p /usr/lib/bootc-image-builder
-COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
+# Swap to the signed generic kernel used by the Bazzite Live ISO recipe.
+COPY live/titanoboa_hook_preinitramfs.sh /usr/local/bin/fivelab-live-prepare-kernel
+RUN chmod 0755 /usr/local/bin/fivelab-live-prepare-kernel && /usr/local/bin/fivelab-live-prepare-kernel
 
-# Configure the standard Bazzite KDE Live session.
-RUN test -f /etc/sysconfig/livesys && \
-    sed -i 's/^livesys_session=.*/livesys_session=kde/' /etc/sysconfig/livesys && \
-    systemctl enable livesys.service livesys-late.service && \
-    systemctl mask bootloader-update.service
-
-# The root filesystem is a read-only SquashFS; dracut-live-autooverlay
-# creates a disposable overlay for the Live session.
+# Install Live session support and rebuild a generic initramfs with a RAM overlay.
+RUN dnf install -y dracut-live livesys-scripts
 RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version' | head -n1)" && \
     test -n "$kernel" && \
-    test -f "/usr/lib/modules/$kernel/vmlinuz" && \
     DRACUT_NO_XATTR=1 dracut --force -v --zstd --reproducible --no-hostonly \
       --add "dmsquash-live dmsquash-live-autooverlay" \
       "/usr/lib/modules/$kernel/initramfs.img" "$kernel"
 
-# Keep large temporary working files in RAM during a Live session.
+RUN sed -i 's/^livesys_session=.*/livesys_session=kde/' /etc/sysconfig/livesys && \
+    systemctl enable livesys.service livesys-late.service && \
+    systemctl mask bootloader-update.service
+
+# Titanoboa reads this configuration to generate the boot menu.
+RUN mkdir -p /usr/lib/bootc-image-builder
+COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
+
+# Temporary RAM-backed space for large session files.
 COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
 RUN systemctl enable var-tmp.mount
 
@@ -45,6 +47,6 @@ COPY live/fivelab-live-welcome.sh /usr/bin/fivelab-live-welcome
 RUN chmod 0755 /usr/bin/fivelab-live-welcome
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
-LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with a temporary RAM overlay"
+LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
 LABEL io.fivelab.edition="live-demo"
 LABEL io.fivelab.mode="ram-overlay"
