@@ -20,7 +20,8 @@ RUN mkdir -p /usr/lib/bootc-image-builder
 COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 
 # Configure the standard Bazzite KDE Live session.
-RUN sed -i 's/^livesys_session=.*/livesys_session=kde/' /etc/sysconfig/livesys && \
+RUN test -f /etc/sysconfig/livesys && \
+    sed -i 's/^livesys_session=.*/livesys_session=kde/' /etc/sysconfig/livesys && \
     systemctl enable livesys.service livesys-late.service && \
     systemctl mask bootloader-update.service
 
@@ -28,28 +29,16 @@ RUN sed -i 's/^livesys_session=.*/livesys_session=kde/' /etc/sysconfig/livesys &
 # creates a disposable overlay for the Live session.
 RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version' | head -n1)" && \
     test -n "$kernel" && \
+    test -f "/usr/lib/modules/$kernel/vmlinuz" && \
     DRACUT_NO_XATTR=1 dracut --force -v --zstd --reproducible --no-hostonly \
       --add "dmsquash-live dmsquash-live-autooverlay" \
       "/usr/lib/modules/$kernel/initramfs.img" "$kernel"
 
 # Keep large temporary working files in RAM during a Live session.
-RUN rm -rf /var/tmp && mkdir -p /var/tmp && \
-    printf '%s\\n' \
-      '[Unit]' \
-      'Description=Temporary RAM space for FiveLab OS Live' \
-      '' \
-      '[Mount]' \
-      'What=tmpfs' \
-      'Where=/var/tmp' \
-      'Type=tmpfs' \
-      'Options=size=50%,nr_inodes=1m' \
-      '' \
-      '[Install]' \
-      'WantedBy=local-fs.target' \
-      > /etc/systemd/system/var-tmp.mount && \
-    systemctl enable var-tmp.mount
+COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
+RUN systemctl enable var-tmp.mount
 
-# A small welcome notice. No installer is shipped or launched in the Live edition.
+# Welcome notice: this edition intentionally contains no installer.
 RUN mkdir -p /etc/xdg/autostart
 COPY live/fivelab-live-welcome.desktop /etc/xdg/autostart/fivelab-live-welcome.desktop
 COPY live/fivelab-live-welcome.sh /usr/bin/fivelab-live-welcome
