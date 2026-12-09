@@ -59,17 +59,10 @@ jobs:
           sudo podman build --pull=missing --tag localhost/fivelab-live:latest --file Live.Containerfile .
 
       - name: Build RAM-only Live USB ISO with Titanoboa
-        shell: bash
-        run: |
-          set -euxo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/output"
-          sudo podman run --rm -i \
-            --security-opt label=disable \
-            -v "$GITHUB_WORKSPACE/output:/output" \
-            -v /var/lib/containers/storage:/usr/lib/containers/storage:ro \
-            --mount type=image,source=localhost/fivelab-live:latest,dst=/rootfs \
-            -e TITANOBOA_CTR_IMAGE=localhost/fivelab-live:latest \
-            ghcr.io/ublue-os/titanoboa:latest
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        with:
+          image-ref: localhost/fivelab-live:latest
+          iso-dest: ${{ github.workspace }}/output/FiveLab-OS.iso
 
       - name: Normalize ISO filename and generate checksum
         shell: bash
