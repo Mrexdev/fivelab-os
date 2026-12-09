@@ -1,6 +1,6 @@
 # FiveLab OS Live USB Creator
 # Windows PowerShell 5.1+; downloads the published Live ISO, verifies SHA-256,
-# verifies Rufus' Authenticode signature, and opens Rufus with the ISO preselected.
+# verifies Rufus' Authenticode signature, then opens Rufus and highlights the ISO in Explorer.
 # It NEVER chooses or formats a USB disk automatically.
 #requires -Version 5.1
 
@@ -138,7 +138,7 @@ try {
     Write-Host '==============================================' -ForegroundColor Green
     Write-Host "ISO vérifiée : $isoPath" -ForegroundColor White
     Write-Host ''
-    Write-Host 'Rufus va s’ouvrir avec FiveLab-OS.iso déjà sélectionnée.' -ForegroundColor Cyan
+    Write-Host 'Rufus va s’ouvrir ; l’Explorateur affichera le fichier ISO vérifié.' -ForegroundColor Cyan
     Write-Host 'IMPORTANT : dans Rufus, vérifie le NOM et la CAPACITÉ de la clé USB avant de cliquer sur DÉMARRER.' -ForegroundColor Yellow
     Write-Host 'Rufus effacera entièrement le périphérique choisi. Ne choisis jamais un SSD interne.' -ForegroundColor Red
 
