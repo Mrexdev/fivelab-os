@@ -1,4 +1,4 @@
-name: Build FiveLab OS ISO
+name: Build FiveLab OS Live USB
 
 on:
   push:
@@ -6,34 +6,32 @@ on:
       - main
     paths:
       - "Containerfile"
-      - "Installer.Containerfile"
+      - "Live.Containerfile"
       - "build_files/**"
-      - "installer/**"
       - "system_files/**"
       - "autoconfig/**"
       - "config/**"
-      - "disk_config/**"
+      - "live/**"
       - "FiveLab-USB-Creator.bat"
       - "FiveLab-USB-Creator.ps1"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
       confirm_build:
-        description: "Confirmer la compilation de l'ISO FiveLab OS"
+        description: "Confirmer la compilation de FiveLab OS Live"
         required: true
         type: boolean
         default: false
 
 permissions:
   contents: write
-  packages: write
 
 concurrency:
-  group: fivelab-os-iso-${{ github.ref }}
+  group: fivelab-os-live-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-iso:
+  build-live-usb:
     if: github.event_name == 'push' || inputs.confirm_build == true
     runs-on: ubuntu-24.04
     timeout-minutes: 240
@@ -46,43 +44,30 @@ jobs:
         with:
           tool-cache: true
 
-      - name: Build FiveLab OS system image
+      - name: Build FiveLab OS desktop image
         shell: bash
         run: |
           set -euxo pipefail
           sudo podman build --pull=always --tag localhost/fivelab-os:latest --file Containerfile .
 
-      - name: Publish FiveLab OS image to GHCR
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build FiveLab OS Live image
         shell: bash
         run: |
           set -euxo pipefail
-          printf '%s' "$GITHUB_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          sudo podman tag localhost/fivelab-os:latest ghcr.io/mrexdev/fivelab-os:latest
-          sudo podman push ghcr.io/mrexdev/fivelab-os:latest
+          sudo podman build --pull=always --tag localhost/fivelab-live:latest --file Live.Containerfile .
 
-      - name: Build Fedora Anaconda installer image
-        shell: bash
-        run: |
-          set -euxo pipefail
-          sudo podman build --pull=always --tag localhost/fivelab-installer:latest --file Installer.Containerfile .
-
-      - name: Build interactive bootc installer ISO
+      - name: Build RAM-only Live USB ISO with Titanoboa
         shell: bash
         run: |
           set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/output"
-          sudo podman run --rm --privileged --pull=newer \
+          sudo podman run --rm -i \
             --security-opt label=disable \
             -v "$GITHUB_WORKSPACE/output:/output" \
-            -v /var/lib/containers/storage:/var/lib/containers/storage \
-            ghcr.io/osbuild/image-builder-cli:latest \
-            build --output-dir /output \
-            --bootc-ref localhost/fivelab-installer:latest \
-            --bootc-installer-payload-ref localhost/fivelab-os:latest \
-            --bootc-default-fs btrfs \
-            bootc-installer
+            -v /var/lib/containers/storage:/usr/lib/containers/storage:ro \
+            --mount type=image,source=localhost/fivelab-live:latest,dst=/rootfs \
+            ghcr.io/ublue-os/titanoboa:latest localhost/fivelab-live:latest
+
       - name: Normalize ISO filename and generate checksum
         shell: bash
         run: |
@@ -103,23 +88,23 @@ jobs:
           split --bytes=1800M --numeric-suffixes=0 --suffix-length=3 \
             output/FiveLab-OS.iso release_bundle/FiveLab-OS.iso.part
 
-      - name: Publish USB Creator and FiveLab OS download
+      - name: Publish FiveLab OS Live USB download
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="fivelab-os-build-${GITHUB_RUN_NUMBER}"
+          tag="fivelab-live-build-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" release_bundle/* \
-            --title "FiveLab OS - Build ${GITHUB_RUN_NUMBER}" \
-            --notes "Télécharge FiveLab-USB-Creator.bat, place-le sur une clé USB puis double-clique dessus sous Windows. Il téléchargera l'image, vérifiera son SHA-256 et ouvrira Rufus." \
+            --title "FiveLab OS Live - Build ${GITHUB_RUN_NUMBER}" \
+            --notes "FiveLab OS Live USB : démarre le bureau KDE depuis la clé USB avec une couche temporaire en RAM. Aucun installateur n'est inclus ; les changements de session disparaissent à l'arrêt. Sous Windows, lancer FiveLab-USB-Creator.bat pour télécharger l'image, vérifier son SHA-256 et ouvrir Rufus." \
             --latest \
             --target "${GITHUB_SHA}"
 
-      - name: Upload ISO artifact
+      - name: Upload Live ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FiveLab-OS-ISO-${{ github.run_number }}
+          name: FiveLab-OS-Live-ISO-${{ github.run_number }}
           path: output/
           if-no-files-found: error
           retention-days: 14
