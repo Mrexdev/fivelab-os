@@ -72,14 +72,14 @@ jobs:
           set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/output"
           sudo podman run --rm --privileged --pull=newer \
-            --security-opt label=type:unconfined_t \
+            --security-opt label=disable \
             -v "$GITHUB_WORKSPACE/output:/output" \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest \
-            --type bootc-installer \
+            ghcr.io/osbuild/image-builder-cli:latest \
+            build --output-dir /output \
+            --bootc-ref localhost/fivelab-installer:latest \
             --bootc-installer-payload-ref localhost/fivelab-os:latest \
-            localhost/fivelab-installer:latest
-
+            bootc-installer
       - name: Generate SHA-256 checksums
         shell: bash
         run: |
