@@ -23,11 +23,9 @@ RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 RUN mkdir -p /usr/lib/image-builder/bootc
 COPY installer/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 
-# The payload image is embedded by --bootc-installer-payload-ref. Anaconda
-# installs from the local containers-storage copy; the installed system uses
-# the public GHCR reference for subsequent bootc updates.
-RUN mkdir -p /usr/share/anaconda
-RUN printf '%s\n' 'bootc --source-imgref containers-storage:localhost/fivelab-os:latest --target-imgref ghcr.io/mrexdev/fivelab-os:latest' > /usr/share/anaconda/interactive-defaults.ks
+# The payload image is embedded by --bootc-installer-payload-ref. The kickstart
+# installs from the local containers-storage copy and sets the GHCR update origin.
+COPY installer/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
 
 # Minimal Anaconda live environment setup from the upstream Image Builder recipe.
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
