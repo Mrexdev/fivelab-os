@@ -1,42 +1,49 @@
-# Construire et récupérer FiveLab OS
+# FiveLab OS Live USB
 
-## Principe
+## Ce que construit le workflow
 
-FiveLab OS est compilé sur GitHub Actions à partir de Bazzite Desktop KDE NVIDIA Open. L'installateur Anaconda et l'image FiveLab OS sont assemblés dans une image de démarrage interactive. Le choix du SSD est effectué dans Anaconda : rien ne doit effacer le SSD Windows automatiquement.
+Le workflow GitHub Actions :
+
+1. Construit l'image système FiveLab OS basée sur Bazzite Desktop KDE NVIDIA Open.
+2. Construit une variante Live qui ajoute `dracut-live` et `livesys-scripts`.
+3. Reconstruit l'initramfs avec `dmsquash-live` et `dmsquash-live-autooverlay`.
+4. Utilise Titanoboa pour produire une ISO Live bootable.
+5. Calcule le SHA-256, découpe l'image en parties adaptées aux téléchargements GitHub et publie le programme USB Creator.
+
+La session utilise une couche de travail temporaire en RAM. Ce n'est pas un installateur : aucune étape ne partitionne ou ne formate un disque interne.
 
 ## Télécharger et créer la clé depuis Windows
 
-Après une compilation réussie, une publication **FiveLab OS - Build N** apparaît dans l'onglet Releases :
+Après une Release réussie :
 
-1. Ouvrir [les dernières publications FiveLab OS](https://github.com/Mrexdev/fivelab-os/releases/latest).
-2. Télécharger uniquement `FiveLab-USB-Creator.bat`.
-3. Le copier sur une clé USB (ou dans le dossier Téléchargements).
-4. Sous Windows, double-cliquer sur `FiveLab-USB-Creator.bat`.
-5. Le programme télécharge les parties de l'image FiveLab OS, les assemble dans le dossier Téléchargements et vérifie le SHA-256.
-6. Il télécharge puis ouvre la version portable officielle de Rufus.
-7. Dans Rufus, sélectionner la clé USB correcte, choisir `FiveLab-OS.iso`, puis cliquer sur **Démarrer**.
+1. Ouvrir [la dernière Release FiveLab OS](https://github.com/Mrexdev/fivelab-os/releases/latest).
+2. Télécharger `FiveLab-USB-Creator.bat`.
+3. Le lancer sous Windows.
+4. Le programme télécharge les parties de l'ISO, les assemble dans Téléchargements et vérifie le SHA-256.
+5. Il ouvre Rufus.
+6. Dans Rufus, sélectionner la clé USB correcte, choisir `FiveLab-OS.iso`, puis cliquer sur **Démarrer**.
 
-Le programme ne choisit pas ni n'efface la clé USB à ta place : il faut vérifier le périphérique dans Rufus et confirmer l'écriture. Windows n'autorise pas le démarrage automatique d'un programme simplement parce qu'une clé USB vient d'être branchée ; il faut donc double-cliquer sur le fichier BAT.
+Le simple branchement d'une clé USB ne lance pas un programme automatiquement sur Windows. Il faut double-cliquer sur le fichier BAT. Rufus efface la clé sélectionnée : vérifier le périphérique avant de confirmer.
 
-## Installer FiveLab OS
+## Démarrer FiveLab OS Live
 
-1. Redémarrer le PC et ouvrir le menu de démarrage UEFI (souvent F8, F11, F12 ou Échap selon la carte mère).
-2. Choisir la clé USB en mode UEFI.
-3. Démarrer l'installateur Anaconda.
-4. Choisir la langue, le clavier et le fuseau horaire.
-5. Identifier le SSD destiné à FiveLab OS par son modèle et sa capacité.
-6. Sélectionner uniquement ce SSD.
-7. Relire le récapitulatif des partitions avant de confirmer : le disque choisi sera effacé.
+1. Laisser la clé USB branchée.
+2. Redémarrer le PC et ouvrir le menu de démarrage UEFI (souvent F8, F11, F12 ou Échap).
+3. Choisir la clé USB.
+4. Sélectionner **Démarrer FiveLab OS Live (session RAM)**.
+5. Le bureau KDE se lance depuis la clé.
 
-Pour la meilleure protection de Windows, éteindre le PC et déconnecter physiquement son SSD pendant l'installation si cela est faisable sans risque.
-
-## Images et mises à jour
-
-- Image principale : `ghcr.io/mrexdev/fivelab-os:latest`
-- Le paquet GHCR doit être rendu public pour permettre les mises à jour bootc anonymes : [Package settings](https://github.com/Mrexdev/fivelab-os/pkgs/container/fivelab-os).
+Les données de la session Live disparaissent à l'arrêt. Aucun SSD interne n'est sélectionné par un installateur, car cette édition n'en contient pas.
 
 ## Limites de cette première version
 
-- Bazzite Desktop KDE NVIDIA Open et les premiers outils FiveLab OS.
+- Bazzite Desktop KDE NVIDIA Open avec les premiers éléments de personnalisation FiveLab.
 - Ce n'est pas encore le bureau Qt/QML complet, le thème Plasma définitif ni le Game Installer final.
+- Les performances en mode Live peuvent différer d'une installation sur SSD.
 - Le client FiveM n'est pas officiellement pris en charge sous Linux par Cfx.re. Garder Windows pour jouer à FiveM.
+
+## Liens utiles
+
+- [Exécutions GitHub Actions](https://github.com/Mrexdev/fivelab-os/actions)
+- [Dernière Release FiveLab OS](https://github.com/Mrexdev/fivelab-os/releases/latest)
+- [Dépôt FiveLab OS](https://github.com/Mrexdev/fivelab-os)
