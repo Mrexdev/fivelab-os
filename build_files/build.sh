@@ -9,7 +9,7 @@ install -d /usr/share/fivelab-os
 cp -a /ctx/system_files/. /
 
 # Read-only hardware report launcher for KDE.
-install -d /usr/local/bin
+mkdir -p /usr/local/bin
 cat > /usr/local/bin/fivelab-hardware-report <<'SCRIPT'
 #!/usr/bin/env bash
 set -euo pipefail
