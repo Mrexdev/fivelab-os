@@ -66,7 +66,8 @@ jobs:
             -v "$GITHUB_WORKSPACE/output:/output" \
             -v /var/lib/containers/storage:/usr/lib/containers/storage:ro \
             --mount type=image,source=localhost/fivelab-live:latest,dst=/rootfs \
-            ghcr.io/ublue-os/titanoboa:latest localhost/fivelab-live:latest
+            -e TITANOBOA_CTR_IMAGE=localhost/fivelab-live:latest \
+            ghcr.io/ublue-os/titanoboa:latest
 
       - name: Normalize ISO filename and generate checksum
         shell: bash
