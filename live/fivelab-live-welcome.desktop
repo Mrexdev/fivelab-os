@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS Live Welcome
+Comment=Explain the temporary Live session
+Exec=/usr/bin/fivelab-live-welcome
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
