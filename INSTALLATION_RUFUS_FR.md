@@ -1,52 +1,55 @@
 # Installer FiveLab OS depuis une clé USB (Rufus)
 
-> Cette version est une image personnalisée de Bazzite KDE NVIDIA Open. Ce n'est pas encore la version finale avec toute l'interface FiveLab interactive.
+Cette première version est une image personnalisée de Bazzite Desktop KDE NVIDIA Open avec les premiers outils FiveLab OS. Elle n'intègre pas encore toute l'interface finale FiveLab.
 
 ## 1. Préparer
 
 - Une clé USB de 16 Go minimum (son contenu sera effacé).
-- Une connexion Internet pour télécharger l'ISO.
-- Un SSD dédié à FiveLab OS. Sauvegardez ce SSD avant l'installation.
-- Pour la protection maximale de Windows : éteignez le PC et débranchez temporairement le SSD Windows avant l'installation, si vous pouvez le faire sans risque.
+- Une sauvegarde de toutes les données du SSD destiné à FiveLab OS.
+- Un SSD dédié à FiveLab OS, séparé du SSD Windows.
 
-## 2. Générer et récupérer l'ISO
+Pour la meilleure protection de Windows, éteindre le PC et déconnecter temporairement son SSD avant l'installation, si cela peut être fait sans risque.
 
-L'archive contient le code et le workflow de compilation, pas un fichier ISO déjà compilé.
+## 2. Récupérer l'ISO
 
-1. Créez un dépôt GitHub nommé `fivelab-os`.
-2. Envoyez le contenu de cette archive à la racine du dépôt (le dossier `.github` doit être directement à la racine).
-3. Dans GitHub, ouvrez **Actions** et autorisez les workflows si nécessaire.
-4. Lancez **Build FiveLab OS ISO** avec **Run workflow** et cochez la confirmation.
-5. Attendez la fin du workflow. Ne récupérez l'artefact que si le job est vert.
-6. Téléchargez `FiveLab-OS-ISO-*` depuis la section Artifacts de l'exécution et extrayez l'archive pour obtenir le `.iso`.
+1. Ouvrir **GitHub → Mrexdev/fivelab-os → Actions**.
+2. Ouvrir la dernière exécution de **Build FiveLab OS ISO** avec le statut **Success**.
+3. Télécharger l'artefact `FiveLab-OS-ISO-*`.
+4. Extraire l'archive pour obtenir le fichier ISO et son checksum SHA-256.
+
+Ne jamais flasher un artefact issu d'une compilation en échec.
 
 ## 3. Écrire la clé avec Rufus
 
-1. Branchez la clé USB.
-2. Ouvrez Rufus et vérifiez soigneusement que le périphérique sélectionné est bien la clé USB.
-3. Sélectionnez le fichier ISO FiveLab OS.
-4. Conservez les paramètres proposés par Rufus pour l'image ; si Rufus demande un mode d'écriture, choisissez le mode recommandé pour cette ISO ou le mode DD si le mode ISO ne démarre pas.
-5. Cliquez sur **Démarrer**. La clé sera effacée.
+1. Brancher la clé USB.
+2. Ouvrir Rufus et vérifier soigneusement le périphérique sélectionné : c'est la clé USB qui sera effacée.
+3. Sélectionner l'ISO FiveLab OS.
+4. Conserver les paramètres proposés par Rufus et suivre son mode d'écriture recommandé pour cette ISO.
+5. Cliquer sur **Démarrer**.
 
 ## 4. Démarrer et installer
 
-1. Redémarrez le PC et ouvrez le menu de démarrage UEFI (souvent F8, F11, F12 ou Échap selon la carte mère).
-2. Choisissez la clé USB en mode UEFI.
-3. Démarrez l'environnement live puis ouvrez l'installateur.
-4. Choisissez la langue, le clavier et le fuseau horaire.
-5. À l'écran des disques, identifiez le SSD destiné à FiveLab OS par son modèle et sa capacité.
-6. Sélectionnez uniquement ce SSD. Le partitionnement automatique effacera le disque choisi.
-7. Relisez le récapitulatif des opérations avant de confirmer l'installation.
-8. À la fin, redémarrez et retirez la clé USB.
+1. Redémarrer le PC et ouvrir le menu de démarrage UEFI (souvent F8, F11, F12 ou Échap selon la carte mère).
+2. Choisir la clé USB en mode UEFI.
+3. Démarrer l'installateur Anaconda.
+4. Choisir la langue, le clavier et le fuseau horaire.
+5. Dans l'étape de stockage, identifier le SSD destiné à FiveLab OS par son modèle et sa capacité.
+6. Sélectionner uniquement ce SSD comme destination.
+7. Examiner attentivement le récapitulatif des partitions et opérations avant de confirmer : le disque choisi sera effacé.
 
 ## 5. Choisir Windows ou FiveLab OS
 
-Avec deux SSD distincts, utilisez de préférence le menu de démarrage UEFI de la carte mère pour choisir le SSD Windows ou le SSD FiveLab OS. Le menu GRUB peut ne pas détecter automatiquement l'autre installation sur un disque séparé.
+Avec deux SSD distincts, utiliser le menu de démarrage UEFI de la carte mère pour choisir le SSD Windows ou le SSD FiveLab OS. Ne pas compter sur GRUB pour détecter automatiquement l'autre installation.
+
+## 6. Mises à jour de FiveLab OS
+
+FiveLab OS utilise l'image `ghcr.io/mrexdev/fivelab-os:latest` pour ses mises à jour bootc.
+
+Après la première publication, ouvrir [le paquet FiveLab OS sur GitHub](https://github.com/Mrexdev/fivelab-os/pkgs/container/fivelab-os), puis **Package settings → Change visibility → Public** pour autoriser les mises à jour anonymes. Le dépôt GitHub public ne rend pas automatiquement le paquet GHCR public.
 
 ## Important
 
-- Ne sélectionnez jamais le SSD Windows dans l'installateur.
-- Débrancher temporairement le SSD Windows est la meilleure protection contre une erreur de sélection, si cela est faisable.
+- Ne jamais sélectionner le SSD Windows dans l'installateur.
+- Déconnecter temporairement le SSD Windows est la meilleure protection contre une erreur de sélection, si cela est faisable sans risque.
 - Cette image cible actuellement les GPU NVIDIA modernes, dont la RTX 3060. Pour les PC AMD ou Intel, une variante adaptée devra être compilée.
-- Le client FiveM n'est pas officiellement pris en charge sous Linux : gardez Windows pour FiveM.
-- Le workflow GitHub doit terminer avec succès avant de flasher l'ISO. Le kit ZIP n'est pas lui-même une ISO amorçable.
+- FiveM n'est pas officiellement pris en charge sous Linux : garder Windows pour FiveM.
