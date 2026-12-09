@@ -33,20 +33,20 @@ RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kerne
 
 # Keep large temporary files in RAM during a Live session.
 RUN rm -rf /var/tmp && mkdir -p /var/tmp && \
-    cat > /etc/systemd/system/var-tmp.mount <<'EOF'
-[Unit]
-Description=Temporary RAM space for FiveLab OS Live
-
-[Mount]
-What=tmpfs
-Where=/var/tmp
-Type=tmpfs
-Options=size=50%,nr_inodes=1m
-
-[Install]
-WantedBy=local-fs.target
-EOF
-RUN systemctl enable var-tmp.mount
+    printf '%s\\n' \
+      '[Unit]' \
+      'Description=Temporary RAM space for FiveLab OS Live' \
+      '' \
+      '[Mount]' \
+      'What=tmpfs' \
+      'Where=/var/tmp' \
+      'Type=tmpfs' \
+      'Options=size=50%,nr_inodes=1m' \
+      '' \
+      '[Install]' \
+      'WantedBy=local-fs.target' \
+      > /etc/systemd/system/var-tmp.mount && \
+    systemctl enable var-tmp.mount
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with a temporary RAM overlay"
