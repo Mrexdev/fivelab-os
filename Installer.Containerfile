@@ -27,7 +27,7 @@ COPY installer/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 # installs from the local containers-storage copy; the installed system uses
 # the public GHCR reference for subsequent bootc updates.
 RUN mkdir -p /usr/share/anaconda
-RUN printf '%s\\n' 'bootc --source-imgref containers-storage:localhost/fivelab-os:latest --target-imgref ghcr.io/mrexdev/fivelab-os:latest' > /usr/share/anaconda/interactive-defaults.ks
+RUN printf '%s\n' 'bootc --source-imgref containers-storage:localhost/fivelab-os:latest --target-imgref ghcr.io/mrexdev/fivelab-os:latest' > /usr/share/anaconda/interactive-defaults.ks
 
 # Minimal Anaconda live environment setup from the upstream Image Builder recipe.
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
@@ -42,7 +42,7 @@ RUN mv /usr/share/anaconda/list-harddrives-stub /usr/bin/list-harddrives && \
 RUN ln -s /usr/lib/systemd/system/anaconda-shell@.service /usr/lib/systemd/system/autovt@.service
 
 RUN mkdir -p /usr/lib/systemd/logind.conf.d && \
-    printf '%s\\n' '[Login]' 'ReserveVT=2' > /usr/lib/systemd/logind.conf.d/anaconda-shell.conf
+    printf '%s\n' '[Login]' 'ReserveVT=2' > /usr/lib/systemd/logind.conf.d/anaconda-shell.conf
 
 RUN mkdir "$(realpath /root)" && \
     kernel=$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version') && \
@@ -51,5 +51,5 @@ RUN mkdir "$(realpath /root)" && \
       "/usr/lib/modules/${kernel}/initramfs.img" "${kernel}"
 
 RUN mkdir -p /etc/systemd/user/pipewire.service.d/ /etc/systemd/user/pipewire.socket.d/ && \
-    printf '%s\\n' '[Unit]' 'ConditionUser=' > /etc/systemd/user/pipewire.service.d/allowroot.conf && \
-    printf '%s\\n' '[Unit]' 'ConditionUser=' > /etc/systemd/user/pipewire.socket.d/allowroot.conf
+    printf '%s\n' '[Unit]' 'ConditionUser=' > /etc/systemd/user/pipewire.service.d/allowroot.conf && \
+    printf '%s\n' '[Unit]' 'ConditionUser=' > /etc/systemd/user/pipewire.socket.d/allowroot.conf
