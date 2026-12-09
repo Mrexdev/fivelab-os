@@ -1,0 +1,11 @@
+[Unit]
+Description=Temporary RAM space for FiveLab OS Live
+
+[Mount]
+What=tmpfs
+Where=/var/tmp
+Type=tmpfs
+Options=size=50%,nr_inodes=1m
+
+[Install]
+WantedBy=local-fs.target
