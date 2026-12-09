@@ -1,54 +1,42 @@
-# Construire l'ISO FiveLab OS
+# Construire et récupérer FiveLab OS
 
-## Ce que construit GitHub Actions
+## Principe
 
-Le workflow `.github/workflows/build-iso.yml` suit ce pipeline :
+FiveLab OS est compilé sur GitHub Actions à partir de Bazzite Desktop KDE NVIDIA Open. L'installateur Anaconda et l'image FiveLab OS sont assemblés dans une image de démarrage interactive. Le choix du SSD est effectué dans Anaconda : rien ne doit effacer le SSD Windows automatiquement.
 
-1. Construire l'image FiveLab OS à partir de Bazzite Desktop KDE NVIDIA Open.
-2. Publier cette image sur GHCR sous `ghcr.io/mrexdev/fivelab-os:latest`.
-3. Construire un environnement d'installation Anaconda basé sur Fedora 45.
-4. Générer une ISO `bootc-installer` qui embarque l'image FiveLab OS comme charge utile locale.
-5. Calculer le SHA-256 et téléverser l'ISO dans les artefacts de l'exécution GitHub Actions.
+## Télécharger et créer la clé depuis Windows
 
-L'installateur Anaconda doit proposer le choix du disque de destination. L'image cible est intégrée à l'ISO pour permettre l'installation initiale sans télécharger la charge utile pendant l'installation.
+Après une compilation réussie, une publication **FiveLab OS - Build N** apparaît dans l'onglet Releases :
 
-## Récupérer l'ISO
+1. Ouvrir [les dernières publications FiveLab OS](https://github.com/Mrexdev/fivelab-os/releases/latest).
+2. Télécharger uniquement `FiveLab-USB-Creator.bat`.
+3. Le copier sur une clé USB (ou dans le dossier Téléchargements).
+4. Sous Windows, double-cliquer sur `FiveLab-USB-Creator.bat`.
+5. Le programme télécharge les parties de l'image FiveLab OS, les assemble dans le dossier Téléchargements et vérifie le SHA-256.
+6. Il télécharge puis ouvre la version portable officielle de Rufus.
+7. Dans Rufus, sélectionner la clé USB correcte, choisir `FiveLab-OS.iso`, puis cliquer sur **Démarrer**.
 
-1. Ouvrir le dépôt GitHub FiveLab OS.
-2. Aller dans **Actions → Build FiveLab OS ISO**.
-3. Ouvrir l'exécution la plus récente dont le statut est **Success**.
-4. Télécharger l'artefact `FiveLab-OS-ISO-*`.
-5. Extraire l'archive pour récupérer le fichier `.iso` et `SHA256SUMS`.
+Le programme ne choisit pas ni n'efface la clé USB à ta place : il faut vérifier le périphérique dans Rufus et confirmer l'écriture. Windows n'autorise pas le démarrage automatique d'un programme simplement parce qu'une clé USB vient d'être branchée ; il faut donc double-cliquer sur le fichier BAT.
 
-Ne jamais flasher un artefact provenant d'un workflow en échec.
+## Installer FiveLab OS
 
-## Rendre les mises à jour bootc accessibles
+1. Redémarrer le PC et ouvrir le menu de démarrage UEFI (souvent F8, F11, F12 ou Échap selon la carte mère).
+2. Choisir la clé USB en mode UEFI.
+3. Démarrer l'installateur Anaconda.
+4. Choisir la langue, le clavier et le fuseau horaire.
+5. Identifier le SSD destiné à FiveLab OS par son modèle et sa capacité.
+6. Sélectionner uniquement ce SSD.
+7. Relire le récapitulatif des partitions avant de confirmer : le disque choisi sera effacé.
 
-L'image installée utilise `ghcr.io/mrexdev/fivelab-os:latest` comme origine pour les mises à jour bootc.
+Pour la meilleure protection de Windows, éteindre le PC et déconnecter physiquement son SSD pendant l'installation si cela est faisable sans risque.
 
-Le paquet GHCR est distinct du dépôt GitHub : publier une image liée à un dépôt lui fait hériter des autorisations du dépôt, mais pas automatiquement de sa visibilité. Pour permettre les mises à jour sans authentification depuis le PC installé, ouvrir la page du paquet `fivelab-os` dans **GitHub → Packages → Package settings** puis définir sa visibilité sur **Public**. Tant que le paquet est privé, les mises à jour nécessitent une authentification GHCR.
+## Images et mises à jour
 
-## Contenu de cette première version
+- Image principale : `ghcr.io/mrexdev/fivelab-os:latest`
+- Le paquet GHCR doit être rendu public pour permettre les mises à jour bootc anonymes : [Package settings](https://github.com/Mrexdev/fivelab-os/pkgs/container/fivelab-os).
 
-- Bazzite Desktop KDE avec l'image NVIDIA Open destinée notamment à la RTX 3060.
-- Les premiers fichiers FiveLab OS et le diagnostic matériel en lecture seule.
-- Un installateur Anaconda qui intègre l'image FiveLab OS et permet de choisir le disque cible.
+## Limites de cette première version
+
+- Bazzite Desktop KDE NVIDIA Open et les premiers outils FiveLab OS.
 - Ce n'est pas encore le bureau Qt/QML complet, le thème Plasma définitif ni le Game Installer final.
 - Le client FiveM n'est pas officiellement pris en charge sous Linux par Cfx.re. Garder Windows pour jouer à FiveM.
-
-## Sécurité du disque
-
-L'installation efface le disque choisi dans Anaconda. Avant de confirmer :
-
-1. Sauvegarder les données importantes.
-2. Vérifier le modèle et la capacité du SSD cible.
-3. Ne pas sélectionner le SSD Windows.
-4. Pour une protection supplémentaire, éteindre le PC et déconnecter physiquement le SSD Windows pendant l'installation si cela est faisable sans risque.
-
-FiveLab OS ne partitionne ni ne formate les disques automatiquement en dehors de l'installateur interactif. Relire le récapitulatif Anaconda avant de valider.
-
-## Liens utiles
-
-- [Exécutions GitHub Actions](https://github.com/Mrexdev/fivelab-os/actions)
-- [Image FiveLab OS sur GHCR](https://github.com/Mrexdev/fivelab-os/pkgs/container/fivelab-os)
-- [Guide d'installation Rufus](../INSTALLATION_RUFUS_FR.md)
