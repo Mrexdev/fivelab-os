@@ -1,0 +1,11 @@
+label: "FIVELABLIVE"
+grub2:
+  timeout: 5
+  default: 0
+  entries:
+    - name: "Démarrer FiveLab OS Live (session RAM)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=FIVELABLIVE enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "FiveLab OS Live (mode graphique de secours)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=FIVELABLIVE enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"
