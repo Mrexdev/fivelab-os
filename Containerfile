@@ -1,17 +1,17 @@
-# FiveLab OS — custom Bazzite image (desktop KDE, modern NVIDIA)
-# RTX 3060 is an Ampere/Turing-and-newer class GPU supported by nvidia-open.
-# Build pattern follows the current Universal Blue image-template structure.
+# FiveLab OS — custom Bazzite Desktop KDE image for modern NVIDIA GPUs.
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 
 FROM ghcr.io/ublue-os/bazzite-nvidia-open:stable
 
+# build.sh is kept as a normal source file in Git; invoke it through bash so
+# the Git executable bit is not required in the repository.
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \
-    /ctx/build.sh
+    /bin/bash /ctx/build.sh
 
 RUN bootc container lint
 
