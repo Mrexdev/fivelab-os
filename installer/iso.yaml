@@ -1,10 +1,7 @@
-label: "FiveLab-Live"
+label: "FIVELAB_OS"
 grub2:
-  timeout: 3
+  timeout: 5
   entries:
-    - name: "Launch FiveLab OS Installer"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=FiveLab-Live enforcing=0 rd.live.image"
-      initrd: "/images/pxeboot/initrd.img"
-    - name: "Launch FiveLab OS Installer (Basic Graphics Mode)"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=FiveLab-Live enforcing=0 rd.live.image nomodeset"
-      initrd: "/images/pxeboot/initrd.img"
+    - name: "Install FiveLab OS"
+      linux: ${kernelpath} ${root} inst.graphical
+      initrd: ${initrdpath}
