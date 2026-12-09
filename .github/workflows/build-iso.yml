@@ -54,7 +54,9 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          sudo podman build --pull=always --tag localhost/fivelab-live:latest --file Live.Containerfile .
+          # Reuse the FiveLab desktop image built in the previous step.
+          # Pull the remote Bazzite base only when it is not already cached.
+          sudo podman build --pull=missing --tag localhost/fivelab-live:latest --file Live.Containerfile .
 
       - name: Build RAM-only Live USB ISO with Titanoboa
         shell: bash
