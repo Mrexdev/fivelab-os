@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "mode": "detect_and_recommend",
+  "scan_on_first_boot": true,
+  "rescan_on_hardware_change": true,
+  "profile_storage": "~/.config/fivelab-os/hardware-profile.json",
+  "profiles": {
+    "ram_gib": [
+      {"max_exclusive": 16, "name": "conservative"},
+      {"max_exclusive": 32, "name": "balanced"},
+      {"min": 32, "name": "high_headroom"}
+    ]
+  },
+  "require_confirmation_for": [
+    "bazzite_image_switch", "driver_change", "power_profile_change", "display_mode_change", "storage_mount_change", "game_library_move"
+  ],
+  "never_automatic": [
+    "partition", "format", "delete_files", "overclock", "undervolt", "disable_security_features", "rebase_os"
+  ]
+}

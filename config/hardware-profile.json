@@ -1,0 +1,30 @@
+{
+  "product": "FiveLab OS",
+  "base": "Bazzite Desktop KDE",
+  "base_image": "ghcr.io/ublue-os/bazzite-nvidia-open:stable",
+  "target_hardware": {
+    "cpu_family": "AMD Ryzen 5",
+    "cpu_model": null,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "gpu_memory_gb": 12,
+    "gpu_driver_track": "NVIDIA open kernel module image (Turing and newer)",
+    "install_target": "Dedicated secondary SSD",
+    "windows_drive_must_be_preserved": true
+  },
+  "desktop": "KDE Plasma",
+  "gaming": {
+    "steam": "Install as user application / supported Flatpak",
+    "proton": "Steam compatibility tool",
+    "epic_gog": "Heroic Games Launcher, optional",
+    "fivem": {
+      "native_linux_support": false,
+      "policy": "Do not advertise FiveM client as working on Linux. Keep Windows as the supported play path until Cfx.re changes support or a verified solution is established."
+    }
+  },
+  "safety": {
+    "never_auto_partition": true,
+    "never_format_without_explicit_confirmation": true,
+    "recommend_disconnect_windows_drive_during_install": true,
+    "test_on_spare_ssd_before_daily_use": true
+  }
+}

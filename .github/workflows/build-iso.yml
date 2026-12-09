@@ -1,0 +1,67 @@
+name: Build FiveLab OS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_build:
+        description: "Confirmer la compilation de l'ISO FiveLab OS"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fivelab-os-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-iso:
+    if: inputs.confirm_build == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Checkout FiveLab OS
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Build custom Bazzite image
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo podman build --pull=always --tag localhost/fivelab-os:latest --file Containerfile .
+
+      - name: Build Anaconda installer ISO
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=type:unconfined_t \
+            -v "$GITHUB_WORKSPACE/disk_config/iso.toml:/config.toml:ro" \
+            -v "$GITHUB_WORKSPACE/output:/output" \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            --type anaconda-iso --config /config.toml localhost/fivelab-os:latest
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          find output -type f -name '*.iso' -print0 | while IFS= read -r -d '' file; do
+            sha256sum "$file" >> output/SHA256SUMS
+          done
+          test -s output/SHA256SUMS
+          cat output/SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FiveLab-OS-ISO-${{ github.run_number }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

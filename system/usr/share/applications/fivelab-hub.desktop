@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=FiveLab Hub
+Comment=Gaming and system dashboard for FiveLab OS
+Exec=/usr/bin/python3 /usr/share/fivelab-os/app/main.py
+Icon=applications-games
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+StartupNotify=true

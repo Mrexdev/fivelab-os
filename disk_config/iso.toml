@@ -1,0 +1,4 @@
+[customizations.iso]
+volume_id = "FIVELAB_OS"
+application_id = "FiveLab OS"
+publisher = "FiveLab"

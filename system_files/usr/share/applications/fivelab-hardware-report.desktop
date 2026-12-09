@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab — Diagnostic matériel
+Name[fr]=FiveLab — Diagnostic matériel
+Comment=Analyse en lecture seule du matériel de ce PC
+Exec=konsole --hold -e /usr/local/bin/fivelab-hardware-report
+Icon=computer
+Terminal=false
+Categories=System;Utility;
