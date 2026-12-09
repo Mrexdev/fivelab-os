@@ -142,12 +142,14 @@ try {
     Write-Host 'IMPORTANT : dans Rufus, vérifie le NOM et la CAPACITÉ de la clé USB avant de cliquer sur DÉMARRER.' -ForegroundColor Yellow
     Write-Host 'Rufus effacera entièrement le périphérique choisi. Ne choisis jamais un SSD interne.' -ForegroundColor Red
 
-    # Rufus documents -i PATH/--iso=PATH to preselect an ISO and -g/--gui to open its GUI.
-    $quotedIso = '"' + $isoPath + '"'
-    Start-Process -FilePath $rufusPath -ArgumentList @('-g', '-i', $quotedIso)
+    # Rufus does not document a supported command-line switch to preselect an ISO.
+    # Open Rufus normally and show the verified ISO selected in File Explorer for easy selection.
+    Start-Process -FilePath $rufusPath
+    Start-Process -FilePath 'explorer.exe' -ArgumentList @('/select,', $isoPath)
 
     Write-Host ''
-    Write-Host 'Tu peux fermer cette fenêtre après avoir vérifié que Rufus affiche FiveLab-OS.iso.' -ForegroundColor Green
+    Write-Host 'Dans Rufus, clique sur SELECTION et choisis le fichier FiveLab-OS.iso surligne dans l’Explorateur.' -ForegroundColor Green
+    Write-Host 'Ensuite, vérifie le périphérique USB avant de cliquer sur DEMARRER.' -ForegroundColor Yellow
     Write-Host "Le dossier de téléchargement est : $versionDir" -ForegroundColor Gray
 }
 catch {
