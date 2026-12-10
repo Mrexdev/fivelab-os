@@ -46,9 +46,10 @@ COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
 RUN systemctl enable var-tmp.mount
 
 # FiveLab branding, real local-account setup wizard and safe Live-session defaults.
-RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /usr/share/applications /usr/libexec
+RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /usr/share/applications /usr/libexec /etc/polkit-1/rules.d
 COPY live/fivelab-setup.py /usr/bin/fivelab-setup
 COPY live/fivelab-create-user.py /usr/libexec/fivelab-create-user
+COPY live/fivelab-create-user.rules /etc/polkit-1/rules.d/49-fivelab-create-user.rules
 COPY live/fivelab-hardware-info.py /usr/bin/fivelab-hardware-info
 COPY live/fivelab-hardware.desktop /usr/share/applications/fivelab-hardware-report.desktop
 COPY live/fivelab-live-startup.sh /usr/bin/fivelab-live-startup
