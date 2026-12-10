@@ -137,6 +137,7 @@ class HardwareWindow(QMainWindow):
         board = data.get("motherboard", {})
         gpus = data.get("gpus", [])
         disks = data.get("storage", [])
+        touchpads = data.get("touchpads", [])
         system = data.get("system", {})
 
         gpu_names = [g.get("description") or g.get("vendor", "GPU") for g in gpus]
@@ -154,7 +155,9 @@ class HardwareWindow(QMainWindow):
             ("Stockage", "\n".join(disk_lines) or "Aucun disque listé", "Inventaire en lecture seule — aucune partition modifiée"),
             ("Réseau", ", ".join(data.get("network_interfaces", [])) or "Aucune interface listée", "Interfaces réseau détectées"),
             ("Firmware", system.get("firmware", "Inconnu"), f"Noyau : {system.get('kernel','?')} · Architecture : {system.get('architecture','?')}"),
-            ("BIOS", bios or "Non renseigné", f"Date : {board.get('bios_date','Unavailable')}")
+            ("BIOS", bios or "Non renseigné", f"Date : {board.get('bios_date','Unavailable')}"),
+            ("Pavé tactile", "\\n".join(t.get("name", "Touchpad") for t in touchpads) or "Non détecté",
+             "\\n".join(f"Pilote : {t.get('driver','inconnu')} · Identifiant : {t.get('vendor_id','?')}:{t.get('product_id','?')}" for t in touchpads) or "Vérifie la prise en charge I2C/HID et le firmware si le pavé tactile ne répond pas.")
         ]
         for idx, (title, value, detail) in enumerate(cards):
             self.grid.addWidget(self.card(title, value, detail), idx // 2, idx % 2)
