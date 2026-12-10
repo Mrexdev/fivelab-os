@@ -34,6 +34,21 @@ def cpu_info():
     return {'model': model, 'vendor': info.get('vendor_id', 'unknown'), 'logical_threads': threads, 'sockets': sockets}
 
 
+def motherboard_info():
+    """Read motherboard, system and BIOS identifiers from Linux DMI sysfs."""
+    base = Path('/sys/devices/virtual/dmi/id')
+    return {
+        'board_vendor': read(base / 'board_vendor', 'Unavailable'),
+        'board_name': read(base / 'board_name', 'Unavailable'),
+        'board_version': read(base / 'board_version', 'Unavailable'),
+        'system_vendor': read(base / 'sys_vendor', 'Unavailable'),
+        'system_product': read(base / 'product_name', 'Unavailable'),
+        'bios_vendor': read(base / 'bios_vendor', 'Unavailable'),
+        'bios_version': read(base / 'bios_version', 'Unavailable'),
+        'bios_date': read(base / 'bios_date', 'Unavailable')
+    }
+
+
 def memory_info():
     total_kb = 0
     for line in read('/proc/meminfo').splitlines():
@@ -118,13 +133,14 @@ def recommend(gpus, ram_gib, threads):
 
 
 def collect():
-    cpu, mem, gpus, disks = cpu_info(), memory_info(), gpu_info(), storage_info()
+    cpu, mem, board, gpus, disks = cpu_info(), memory_info(), motherboard_info(), gpu_info(), storage_info()
     return {
         'schema_version': 1,
         'detected_at_utc': run(['date', '-u', '+%Y-%m-%dT%H:%M:%SZ']) or None,
         'system': {'architecture': platform.machine(), 'kernel': platform.release(), 'firmware': 'UEFI' if Path('/sys/firmware/efi').exists() else 'Legacy_or_unknown'},
         'cpu': cpu,
         'memory': mem,
+        'motherboard': board,
         'gpus': gpus,
         'storage': disks,
         'network_interfaces': network_info(),
