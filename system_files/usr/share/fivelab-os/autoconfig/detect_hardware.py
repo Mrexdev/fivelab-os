@@ -34,6 +34,21 @@ def cpu_info():
     return {'model': model, 'vendor': info.get('vendor_id', 'unknown'), 'logical_threads': threads, 'sockets': sockets}
 
 
+def motherboard_info():
+    """Read motherboard, system and BIOS identifiers from Linux DMI sysfs."""
+    base = Path('/sys/devices/virtual/dmi/id')
+    return {
+        'board_vendor': read(base / 'board_vendor', 'Unavailable'),
+        'board_name': read(base / 'board_name', 'Unavailable'),
+        'board_version': read(base / 'board_version', 'Unavailable'),
+        'system_vendor': read(base / 'sys_vendor', 'Unavailable'),
+        'system_product': read(base / 'product_name', 'Unavailable'),
+        'bios_vendor': read(base / 'bios_vendor', 'Unavailable'),
+        'bios_version': read(base / 'bios_version', 'Unavailable'),
+        'bios_date': read(base / 'bios_date', 'Unavailable')
+    }
+
+
 def memory_info():
     total_kb = 0
     for line in read('/proc/meminfo').splitlines():
@@ -93,6 +108,37 @@ def network_info():
     return names
 
 
+def touchpad_info():
+    """Find touchpads from Linux input sysfs without changing their state."""
+    found = []
+    for event in Path('/sys/class/input').glob('event*'):
+        device = event / 'device'
+        name = read(device / 'name')
+        if not name:
+            continue
+        if not re.search(r'touchpad|trackpad', name, re.I):
+            continue
+        vendor = read(device / 'id/vendor', 'unknown')
+        product = read(device / 'id/product', 'unknown')
+        driver = 'unknown'
+        try:
+            resolved = device.resolve()
+            for parent in (resolved, *resolved.parents):
+                if (parent / 'driver').exists():
+                    driver = (parent / 'driver').resolve().name
+                    break
+        except OSError:
+            pass
+        found.append({
+            'name': name,
+            'vendor_id': vendor,
+            'product_id': product,
+            'driver': driver,
+            'event': event.name
+        })
+    return found
+
+
 def recommend(gpus, ram_gib, threads):
     vendors = {g.get('vendor') for g in gpus}
     if 'NVIDIA' in vendors:
@@ -118,16 +164,18 @@ def recommend(gpus, ram_gib, threads):
 
 
 def collect():
-    cpu, mem, gpus, disks = cpu_info(), memory_info(), gpu_info(), storage_info()
+    cpu, mem, board, gpus, disks, touchpads = cpu_info(), memory_info(), motherboard_info(), gpu_info(), storage_info(), touchpad_info()
     return {
         'schema_version': 1,
         'detected_at_utc': run(['date', '-u', '+%Y-%m-%dT%H:%M:%SZ']) or None,
         'system': {'architecture': platform.machine(), 'kernel': platform.release(), 'firmware': 'UEFI' if Path('/sys/firmware/efi').exists() else 'Legacy_or_unknown'},
         'cpu': cpu,
         'memory': mem,
+        'motherboard': board,
         'gpus': gpus,
         'storage': disks,
         'network_interfaces': network_info(),
+        'touchpads': touchpads,
         'recommendation': recommend(gpus, mem['total_gib'], cpu['logical_threads']),
         'safety': {'read_only_scan': True, 'will_not_partition_or_format': True, 'will_not_change_drivers_or_rebase': True}
     }
