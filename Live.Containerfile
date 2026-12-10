@@ -14,7 +14,12 @@ COPY --from=fivelab /usr/bin/fivelab-hardware-report /usr/bin/fivelab-hardware-r
 
 # Titanoboa's Live ISO contract and UEFI boot files.
 RUN dnf install -y grub2-efi-x64-cdboot grub2-pc-modules grub2-common jq && dnf clean all
-RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
+RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi && \
+    mkdir -p /boot/efi/EFI/BOOT && \
+    test -f /boot/efi/EFI/fedora/grubx64.efi && \
+    cp -v /boot/efi/EFI/fedora/grubx64.efi /boot/efi/EFI/BOOT/fbx64.efi
+
+# Match the Fedora/Bazzite fallback bootloader preparation used by the upstream Live ISO recipe.
 
 # Swap to the signed generic kernel used by the Bazzite Live ISO recipe.
 COPY live/titanoboa_hook_preinitramfs.sh /usr/local/bin/fivelab-live-prepare-kernel
