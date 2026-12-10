@@ -39,6 +39,19 @@ jobs:
       - name: Checkout FiveLab OS
         uses: actions/checkout@v4
 
+      - name: Validate FiveLab scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            autoconfig/detect_hardware.py \
+            live/fivelab-setup.py \
+            live/fivelab-create-user.py \
+            live/fivelab-hardware-info.py
+          bash -n live/fivelab-live-startup.sh
+          rm -rf autoconfig/__pycache__ live/__pycache__
+
+
       - name: Free runner disk space
         uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
         with:
@@ -57,6 +70,29 @@ jobs:
           # Reuse the FiveLab desktop image built in the previous step.
           # Pull the remote Bazzite base only when it is not already cached.
           sudo podman build --pull=missing --tag localhost/fivelab-live:latest --file Live.Containerfile .
+
+      - name: Smoke test FiveLab Live desktop applications
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo podman run --rm --env QT_QPA_PLATFORM=offscreen \
+            --entrypoint /usr/bin/python3 localhost/fivelab-live:latest -c '
+          import runpy
+          from PySide6.QtWidgets import QApplication
+          app = QApplication([])
+          setup = runpy.run_path("/usr/bin/fivelab-setup", run_name="fivelab_setup_test")
+          wizard = setup["SetupWizard"]()
+          hardware = runpy.run_path("/usr/bin/fivelab-hardware-info", run_name="fivelab_hw_test")
+          window = hardware["HardwareWindow"]()
+          print("FiveLab setup wizard: OK")
+          print("FiveLab hardware window: OK")
+          window.close()
+          wizard.close()
+          app.quit()
+          '
+          sudo podman run --rm --entrypoint /usr/bin/python3 localhost/fivelab-live:latest \
+            -m py_compile /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-hardware-info
+
 
       - name: Checkout Titanoboa ISO builder
         uses: actions/checkout@v4
