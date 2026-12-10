@@ -52,9 +52,15 @@ jobs:
 
 
       - name: Free runner disk space
-        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
-        with:
-          tool-cache: true
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # Remove large toolchains not used by this container/ISO build.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo podman image prune -af || true
+          df -h /
+          df -ih /
 
       - name: Build FiveLab OS desktop image
         shell: bash
