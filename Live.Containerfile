@@ -5,6 +5,16 @@ FROM localhost/fivelab-os:latest AS fivelab
 
 FROM ghcr.io/ublue-os/bazzite:stable
 
+# Brand the human-readable OS identity while retaining ID=bazzite for compatibility
+# with the base image's update and hardware tooling.
+RUN test -f /usr/lib/os-release && \
+    sed -i \
+      -e 's/^NAME=.*/NAME="FiveLab OS"/' \
+      -e 's/^PRETTY_NAME=.*/PRETTY_NAME="FiveLab OS Live"/' \
+      -e 's#^HOME_URL=.*#HOME_URL="https://github.com/Mrexdev/fivelab-os"#' \
+      -e 's#^SUPPORT_URL=.*#SUPPORT_URL="https://github.com/Mrexdev/fivelab-os/issues"#' \
+      /usr/lib/os-release
+
 # Bring FiveLab branding and read-only hardware diagnostics into the Live desktop.
 COPY --from=fivelab /usr/share/fivelab-os /usr/share/fivelab-os
 COPY --from=fivelab /usr/share/backgrounds/fivelab-os /usr/share/backgrounds/fivelab-os
