@@ -49,13 +49,15 @@ RUN systemctl enable var-tmp.mount
 RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /usr/share/applications /usr/libexec
 COPY live/fivelab-setup.py /usr/bin/fivelab-setup
 COPY live/fivelab-create-user.py /usr/libexec/fivelab-create-user
+COPY live/fivelab-hardware-info.py /usr/bin/fivelab-hardware-info
+COPY live/fivelab-hardware.desktop /usr/share/applications/fivelab-hardware-report.desktop
 COPY live/fivelab-live-startup.sh /usr/bin/fivelab-live-startup
 COPY live/fivelab-live-startup.desktop /etc/xdg/autostart/fivelab-live-startup.desktop
 COPY live/fivelab-setup.desktop /usr/share/applications/fivelab-setup.desktop
 COPY live/bazzite-portal.disabled /etc/skel/.config/autostart/bazzite-portal.desktop
 COPY live/bazzite-portal.disabled /etc/xdg/autostart/bazzite-portal.desktop
 COPY live/bazzite-announcement.disabled /etc/xdg/autostart/bazzite-announcement.desktop
-RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-live-startup
+RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user.py /usr/bin/fivelab-live-startup /usr/bin/fivelab-hardware-info
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
