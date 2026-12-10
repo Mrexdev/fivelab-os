@@ -108,6 +108,37 @@ def network_info():
     return names
 
 
+def touchpad_info():
+    """Find touchpads from Linux input sysfs without changing their state."""
+    found = []
+    for event in Path('/sys/class/input').glob('event*'):
+        device = event / 'device'
+        name = read(device / 'name')
+        if not name:
+            continue
+        if not re.search(r'touchpad|trackpad', name, re.I):
+            continue
+        vendor = read(device / 'id/vendor', 'unknown')
+        product = read(device / 'id/product', 'unknown')
+        driver = 'unknown'
+        try:
+            resolved = device.resolve()
+            for parent in (resolved, *resolved.parents):
+                if (parent / 'driver').exists():
+                    driver = (parent / 'driver').resolve().name
+                    break
+        except OSError:
+            pass
+        found.append({
+            'name': name,
+            'vendor_id': vendor,
+            'product_id': product,
+            'driver': driver,
+            'event': event.name
+        })
+    return found
+
+
 def recommend(gpus, ram_gib, threads):
     vendors = {g.get('vendor') for g in gpus}
     if 'NVIDIA' in vendors:
@@ -133,7 +164,7 @@ def recommend(gpus, ram_gib, threads):
 
 
 def collect():
-    cpu, mem, board, gpus, disks = cpu_info(), memory_info(), motherboard_info(), gpu_info(), storage_info()
+    cpu, mem, board, gpus, disks, touchpads = cpu_info(), memory_info(), motherboard_info(), gpu_info(), storage_info(), touchpad_info()
     return {
         'schema_version': 1,
         'detected_at_utc': run(['date', '-u', '+%Y-%m-%dT%H:%M:%SZ']) or None,
@@ -144,6 +175,7 @@ def collect():
         'gpus': gpus,
         'storage': disks,
         'network_interfaces': network_info(),
+        'touchpads': touchpads,
         'recommendation': recommend(gpus, mem['total_gib'], cpu['logical_threads']),
         'safety': {'read_only_scan': True, 'will_not_partition_or_format': True, 'will_not_change_drivers_or_rebase': True}
     }
