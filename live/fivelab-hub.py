@@ -252,7 +252,7 @@ class HubWindow(QMainWindow):
         actions = QHBoxLayout()
         start = QPushButton("Entrer sur le bureau  →")
         start.setObjectName("Primary")
-        start.clicked.connect(self.close)
+        start.clicked.connect(self._enter_desktop)
         diagnose = QPushButton("Analyser mon PC")
         diagnose.clicked.connect(self.open_hardware)
         actions.addWidget(start)
@@ -389,6 +389,12 @@ class HubWindow(QMainWindow):
 
     def open_hardware(self) -> None:
         launch("fivelab-hardware-info")
+
+    def _enter_desktop(self) -> None:
+        marker = Path.home() / ".config" / "fivelab" / "welcome-dismissed"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("ok\\n", encoding="utf-8")
+        self.close()
 
 def main() -> int:
     app = QApplication(sys.argv)
