@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS — Centre de contrôle
+Name[fr]=FiveLab OS — Centre de contrôle
+Comment=Accueil, diagnostic matériel et réglages FiveLab
+Comment[fr]=Accueil, diagnostic matériel et réglages FiveLab
+Exec=/usr/bin/fivelab-hub
+Icon=fivelab-os
+Terminal=false
+Categories=System;Utility;
+StartupNotify=true
