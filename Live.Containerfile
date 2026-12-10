@@ -26,7 +26,7 @@ COPY live/titanoboa_hook_preinitramfs.sh /usr/local/bin/fivelab-live-prepare-ker
 RUN chmod 0755 /usr/local/bin/fivelab-live-prepare-kernel && /usr/local/bin/fivelab-live-prepare-kernel
 
 # Install Live session support and rebuild a generic initramfs with a RAM overlay.
-RUN dnf install -y dracut-live livesys-scripts kdialog
+RUN dnf install -y dracut-live livesys-scripts python3-pyside6 polkit accountsservice
 RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version' | head -n1)" && \
     test -n "$kernel" && \
     DRACUT_NO_XATTR=1 dracut --force -v --zstd --reproducible --no-hostonly \
@@ -45,13 +45,17 @@ COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
 RUN systemctl enable var-tmp.mount
 
-# First-run profile setup for the temporary Live session.
-# This creates a RAM-only profile (display name, avatar, optional session password and theme).
-RUN mkdir -p /etc/xdg/autostart /usr/share/applications
-COPY live/fivelab-first-run.desktop /etc/xdg/autostart/fivelab-first-run.desktop
-COPY live/fivelab-first-run.desktop /usr/share/applications/fivelab-profile-setup.desktop
-COPY live/fivelab-first-run.sh /usr/bin/fivelab-first-run
-RUN chmod 0755 /usr/bin/fivelab-first-run
+# FiveLab branding, real local-account setup wizard and safe Live-session defaults.
+RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /usr/share/applications /usr/libexec
+COPY live/fivelab-setup.py /usr/bin/fivelab-setup
+COPY live/fivelab-create-user.py /usr/libexec/fivelab-create-user
+COPY live/fivelab-live-startup.sh /usr/bin/fivelab-live-startup
+COPY live/fivelab-live-startup.desktop /etc/xdg/autostart/fivelab-live-startup.desktop
+COPY live/fivelab-setup.desktop /usr/share/applications/fivelab-setup.desktop
+COPY live/bazzite-portal.disabled /etc/skel/.config/autostart/bazzite-portal.desktop
+COPY live/bazzite-portal.disabled /etc/xdg/autostart/bazzite-portal.desktop
+COPY live/bazzite-announcement.disabled /etc/xdg/autostart/bazzite-announcement.desktop
+RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-live-startup
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
