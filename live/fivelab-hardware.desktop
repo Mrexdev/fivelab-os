@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS — Matériel
+Name[fr]=FiveLab OS — Matériel
+Comment=Voir les composants détectés sur cet ordinateur
+Comment[fr]=Voir les composants détectés sur cet ordinateur
+Exec=/usr/bin/fivelab-hardware-info
+Icon=fivelab-os
+Terminal=false
+Categories=System;Utility;
+StartupNotify=true
