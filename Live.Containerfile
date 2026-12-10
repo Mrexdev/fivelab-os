@@ -45,11 +45,13 @@ COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
 RUN systemctl enable var-tmp.mount
 
-# Welcome notice: this edition intentionally contains no installer.
-RUN mkdir -p /etc/xdg/autostart
-COPY live/fivelab-live-welcome.desktop /etc/xdg/autostart/fivelab-live-welcome.desktop
-COPY live/fivelab-live-welcome.sh /usr/bin/fivelab-live-welcome
-RUN chmod 0755 /usr/bin/fivelab-live-welcome
+# First-run profile setup for the temporary Live session.
+# This creates a RAM-only profile (display name, avatar, optional session password and theme).
+RUN mkdir -p /etc/xdg/autostart /usr/share/applications
+COPY live/fivelab-first-run.desktop /etc/xdg/autostart/fivelab-first-run.desktop
+COPY live/fivelab-first-run.desktop /usr/share/applications/fivelab-profile-setup.desktop
+COPY live/fivelab-first-run.sh /usr/bin/fivelab-first-run
+RUN chmod 0755 /usr/bin/fivelab-first-run
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
