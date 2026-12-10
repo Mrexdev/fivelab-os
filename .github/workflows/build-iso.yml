@@ -45,8 +45,7 @@ jobs:
           set -euo pipefail
           python3 -m py_compile \
             autoconfig/detect_hardware.py \
-            live/fivelab-setup.py \
-            live/fivelab-create-user.py \
+            live/fivelab-hub.py \
             live/fivelab-hardware-info.py
           bash -n live/fivelab-live-startup.sh
           rm -rf autoconfig/__pycache__ live/__pycache__
@@ -71,7 +70,7 @@ jobs:
           # Pull the remote Bazzite base only when it is not already cached.
           sudo podman build --pull=missing --tag localhost/fivelab-live:latest --file Live.Containerfile .
 
-      - name: Smoke test FiveLab Live desktop applications
+      - name: Smoke test FiveLab Live control centre and hardware dashboard
         shell: bash
         run: |
           set -euxo pipefail
@@ -80,18 +79,24 @@ jobs:
           import runpy
           from PySide6.QtWidgets import QApplication
           app = QApplication([])
-          setup = runpy.run_path("/usr/bin/fivelab-setup", run_name="fivelab_setup_test")
-          wizard = setup["SetupWizard"]()
-          hardware = runpy.run_path("/usr/bin/fivelab-hardware-info", run_name="fivelab_hw_test")
-          window = hardware["HardwareWindow"]()
-          print("FiveLab setup wizard: OK")
-          print("FiveLab hardware window: OK")
-          window.close()
-          wizard.close()
-          app.quit()
+          hub_mod = runpy.run_path("/usr/bin/fivelab-hub", run_name="fivelab_hub_test")
+          hardware_mod = runpy.run_path("/usr/bin/fivelab-hardware-info", run_name="fivelab_hardware_test")
+          hub = hub_mod["HubWindow"]()
+          hardware = hardware_mod["HardwareWindow"]()
+          assert hub.windowTitle().startswith("FiveLab OS")
+          assert hardware.windowTitle().startswith("FiveLab OS")
+          assert not __import__("pathlib").Path("/usr/libexec/fivelab-create-user").exists()
+          print("FiveLab welcome/control centre: OK")
+          print("FiveLab hardware dashboard: OK")
+          print("Live session does not require account creation: OK")
+          hub.close()
+          hardware.close()
+          app.processEvents()
           '
           sudo podman run --rm --entrypoint /usr/bin/python3 localhost/fivelab-live:latest \
-            -m py_compile /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-hardware-info
+            -m py_compile /usr/bin/fivelab-hub /usr/bin/fivelab-hardware-info
+          sudo podman run --rm --entrypoint /bin/bash localhost/fivelab-live:latest -lc \
+            'bash -n /usr/bin/fivelab-live-startup && test -f /etc/skel/.config/kcminputrc'
 
 
       - name: Checkout Titanoboa ISO builder
