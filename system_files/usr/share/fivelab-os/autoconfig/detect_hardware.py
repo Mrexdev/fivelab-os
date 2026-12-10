@@ -61,7 +61,7 @@ def gpu_info():
     devices = []
     pci_names = {}
     if shutil.which('lspci'):
-        for line in run(['lspci', '-nn']).splitlines():
+        for line in run(['lspci', '-D', '-nn']).splitlines():
             m = re.match(r'^([0-9a-fA-F:.]+)\s+(.*)$', line)
             if m:
                 pci_names[m.group(1).lower()] = m.group(2)
@@ -78,7 +78,7 @@ def gpu_info():
                         'description': pci_names.get(bdf, ''),
                         'driver': (p / 'driver').resolve().name if (p / 'driver').exists() else 'unbound'})
     if not devices and shutil.which('lspci'):
-        for line in run(['lspci', '-nn']).splitlines():
+        for line in run(['lspci', '-D', '-nn']).splitlines():
             if re.search(r'VGA compatible controller|3D controller|Display controller', line, re.I):
                 low = line.lower()
                 vendor = 'NVIDIA' if 'nvidia' in low else 'AMD' if ('amd' in low or 'ati' in low) else 'Intel' if 'intel' in low else 'Unknown'
