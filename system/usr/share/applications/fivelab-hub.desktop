@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=FiveLab Hub
-Comment=Gaming and system dashboard for FiveLab OS
-Exec=/usr/bin/python3 /usr/share/fivelab-os/app/main.py
+Name=FiveLab OS — Centre de contrôle
+Comment=Centre de contrôle, diagnostic matériel et réglages FiveLab OS
+Exec=/usr/bin/fivelab-hub
 Icon=applications-games
 Terminal=false
 Type=Application
