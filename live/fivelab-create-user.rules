@@ -1,0 +1,11 @@
+// Allow the active local Live-session user to run only FiveLab's validated account helper.
+// The helper accepts structured profile data; it does not execute arbitrary commands.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/libexec/fivelab-create-user" &&
+        subject.local &&
+        subject.active &&
+        subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
