@@ -23,7 +23,7 @@ COPY --from=fivelab /usr/share/icons/hicolor/scalable/apps/fivelab-os.svg /usr/s
 COPY --from=fivelab /usr/bin/fivelab-hardware-report /usr/bin/fivelab-hardware-report
 
 # Titanoboa's Live ISO contract and UEFI boot files.
-RUN dnf install -y grub2-efi-x64-cdboot grub2-pc-modules grub2-common jq && dnf clean all
+RUN dnf install -y grub2-efi-x64-cdboot grub2-pc-modules grub2-common jq pciutils && dnf clean all
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi && \
     mkdir -p /boot/efi/EFI/BOOT && \
     test -f /boot/efi/EFI/fedora/grubx64.efi && \
