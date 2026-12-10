@@ -1,0 +1,8 @@
+[Libinput]
+PointerAcceleration=0.50
+PointerAccelerationProfile=2
+TapToClick=true
+DisableWhileTyping=false
+
+[Mouse]
+PointerAccelerationProfile=2
