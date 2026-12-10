@@ -57,7 +57,7 @@ COPY live/fivelab-setup.desktop /usr/share/applications/fivelab-setup.desktop
 COPY live/bazzite-portal.disabled /etc/skel/.config/autostart/bazzite-portal.desktop
 COPY live/bazzite-portal.disabled /etc/xdg/autostart/bazzite-portal.desktop
 COPY live/bazzite-announcement.disabled /etc/xdg/autostart/bazzite-announcement.desktop
-RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user.py /usr/bin/fivelab-live-startup /usr/bin/fivelab-hardware-info
+RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-live-startup /usr/bin/fivelab-hardware-info
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
