@@ -5,9 +5,9 @@ set -Eeuo pipefail
 umask 077
 
 APP_TITLE="FiveLab OS"
-CONFIG_DIR="\${HOME}/.config/fivelab"
-PROFILE_FILE="\${CONFIG_DIR}/profile.json"
-DONE_FILE="\${CONFIG_DIR}/first-run-complete"
+CONFIG_DIR="${HOME}/.config/fivelab"
+PROFILE_FILE="${CONFIG_DIR}/profile.json"
+DONE_FILE="${CONFIG_DIR}/first-run-complete"
 
 command -v kdialog >/dev/null 2>&1 || exit 0
 mkdir -p "$CONFIG_DIR"
@@ -27,7 +27,7 @@ while [[ -z "$display_name" ]]; do
   display_name="$(printf '%s' "$display_name" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
   if [[ -z "$display_name" ]]; then
     kdialog --title "$APP_TITLE" --sorry "Le pseudo ne peut pas être vide."
-  elif (( \${#display_name} > 32 )); then
+  elif (( ${#display_name} > 32 )); then
     kdialog --title "$APP_TITLE" --sorry "Le pseudo doit contenir 32 caractères maximum."
     display_name=""
   fi
@@ -39,7 +39,7 @@ while true; do
   password="$(kdialog --title "$APP_TITLE — Sécurité" --password \
     "Choisis un mot de passe pour protéger cette session Live (8 caractères minimum).\n\nTu peux annuler cette étape pour garder la session sans mot de passe.")" || break
   [[ -z "$password" ]] && break
-  if (( \${#password} < 8 )); then
+  if (( ${#password} < 8 )); then
     kdialog --title "$APP_TITLE" --sorry "Choisis un mot de passe d'au moins 8 caractères."
     unset password
     continue
@@ -81,16 +81,16 @@ avatar_path=""
 avatar_source="$(kdialog --title "$APP_TITLE — Photo de profil" --getopenfilename \
   "$HOME/Pictures" "Images (*.png *.jpg *.jpeg *.webp *.bmp *.avif)")" || avatar_source=""
 if [[ -n "$avatar_source" && -f "$avatar_source" ]]; then
-  extension="\${avatar_source##*.}"
+  extension="${avatar_source##*.}"
   extension="$(printf '%s' "$extension" | tr '[:upper:]' '[:lower:]')"
   case "$extension" in
     png|jpg|jpeg|webp|bmp|avif) ;;
     *) extension="png" ;;
   esac
-  avatar_path="\${CONFIG_DIR}/avatar.\${extension}"
+  avatar_path="${CONFIG_DIR}/avatar.${extension}"
   install -m 0600 -- "$avatar_source" "$avatar_path"
   # KDE and compatible greeters can use this per-user avatar file.
-  install -m 0600 -- "$avatar_source" "\${HOME}/.face.icon"
+  install -m 0600 -- "$avatar_source" "${HOME}/.face.icon"
 fi
 
 theme="$(kdialog --title "$APP_TITLE — Apparence" --radiolist \
@@ -148,9 +148,9 @@ jq -n \
     password_set: $password_set,
     mode: "live-temporary",
     created_at: $created_at
-  }' > "\${PROFILE_FILE}.tmp"
-chmod 0600 "\${PROFILE_FILE}.tmp"
-mv -f "\${PROFILE_FILE}.tmp" "$PROFILE_FILE"
+  }' > "${PROFILE_FILE}.tmp"
+chmod 0600 "${PROFILE_FILE}.tmp"
+mv -f "${PROFILE_FILE}.tmp" "$PROFILE_FILE"
 touch "$DONE_FILE"
 chmod 0600 "$DONE_FILE"
 
@@ -160,4 +160,4 @@ avatar_message="Avatar par défaut conservé."
 [[ -n "$avatar_path" ]] && avatar_message="Ta photo de profil a été enregistrée."
 
 kdialog --title "$APP_TITLE — Profil prêt" --msgbox \
-  "Ton profil FiveLab OS est prêt, \${display_name} !\n\n\${avatar_message}\n\${password_message}\n\nThème : \${theme}\nCouleur : \${accent}\n\nCette édition Live utilise une session temporaire en RAM. Ton profil et tes changements disparaîtront à l'arrêt du PC."
+  "Ton profil FiveLab OS est prêt, ${display_name} !\n\n${avatar_message}\n${password_message}\n\nThème : ${theme}\nCouleur : ${accent}\n\nCette édition Live utilise une session temporaire en RAM. Ton profil et tes changements disparaîtront à l'arrêt du PC."
