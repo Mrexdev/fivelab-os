@@ -26,7 +26,7 @@ COPY live/titanoboa_hook_preinitramfs.sh /usr/local/bin/fivelab-live-prepare-ker
 RUN chmod 0755 /usr/local/bin/fivelab-live-prepare-kernel && /usr/local/bin/fivelab-live-prepare-kernel
 
 # Install Live session support and rebuild a generic initramfs with a RAM overlay.
-RUN dnf install -y dracut-live livesys-scripts
+RUN dnf install -y dracut-live livesys-scripts kdialog
 RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version' | head -n1)" && \
     test -n "$kernel" && \
     DRACUT_NO_XATTR=1 dracut --force -v --zstd --reproducible --no-hostonly \
