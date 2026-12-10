@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS Startup
+Comment=Apply FiveLab desktop branding and start first-run setup
+Exec=/usr/bin/fivelab-live-startup
+Terminal=false
+OnlyShowIn=KDE;
+X-GNOME-autostart-enabled=true
+X-KDE-autostart-phase=2
+X-KDE-autostart-after=panel
