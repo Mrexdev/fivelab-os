@@ -438,8 +438,8 @@ class SetupWizard(QMainWindow):
         painter.setClipPath(path)
         painter.drawPixmap(2, 2, source)
         painter.end()
-        self.avatar_preview.setPixmap(result)
         self.avatar_preview.setText("")
+        self.avatar_preview.setPixmap(result)
 
     def _remove_avatar(self) -> None:
         self.avatar_image = QImage()
@@ -546,7 +546,10 @@ class SetupWizard(QMainWindow):
             button.style().unpolish(button)
             button.style().polish(button)
         self.back_button.setEnabled(self.current_step > 0)
-        self.next_button.setText("Créer mon compte  →" if self.current_step == 3 else "Continuer  →")
+        if self.created:
+            self.next_button.setText("Terminer  ✓")
+        else:
+            self.next_button.setText("Créer mon compte  →" if self.current_step == 3 else "Continuer  →")
 
     def _create_account(self) -> None:
         if not self._validate_account():
