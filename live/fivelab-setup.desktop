@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS — Créer un compte
+Name[fr]=FiveLab OS — Créer un compte
+Comment=Créer un compte local, choisir un avatar et personnaliser le bureau
+Comment[fr]=Créer un compte local, choisir un avatar et personnaliser le bureau
+Exec=/usr/bin/fivelab-setup
+Icon=fivelab-os
+Terminal=false
+Categories=Settings;PersonalSettings;
+StartupNotify=true
