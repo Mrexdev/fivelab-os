@@ -26,7 +26,7 @@ COPY live/titanoboa_hook_preinitramfs.sh /usr/local/bin/fivelab-live-prepare-ker
 RUN chmod 0755 /usr/local/bin/fivelab-live-prepare-kernel && /usr/local/bin/fivelab-live-prepare-kernel
 
 # Install Live session support and rebuild a generic initramfs with a RAM overlay.
-RUN dnf install -y dracut-live livesys-scripts python3-pyside6 polkit polkit-kde accountsservice
+RUN dnf install -y dracut-live livesys-scripts python3-pyside6
 RUN kernel="$(kernel-install list --json pretty | jq -r '.[] | select(.has_kernel == true) | .version' | head -n1)" && \
     test -n "$kernel" && \
     DRACUT_NO_XATTR=1 dracut --force -v --zstd --reproducible --no-hostonly \
@@ -45,20 +45,27 @@ COPY live/iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 COPY live/var-tmp.mount /etc/systemd/system/var-tmp.mount
 RUN systemctl enable var-tmp.mount
 
-# FiveLab branding, real local-account setup wizard and safe Live-session defaults.
-RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /usr/share/applications /usr/libexec /etc/polkit-1/rules.d
-COPY live/fivelab-setup.py /usr/bin/fivelab-setup
-COPY live/fivelab-create-user.py /usr/libexec/fivelab-create-user
-COPY live/fivelab-create-user.rules /etc/polkit-1/rules.d/49-fivelab-create-user.rules
+# FiveLab OS Live desktop: no account-creation step is required.
+# The built-in Live user is ready immediately; the session remains temporary in RAM.
+RUN mkdir -p /etc/xdg/autostart /etc/skel/.config/autostart /etc/skel/.config \
+    /usr/share/applications /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates
+
+COPY live/fivelab-hub.py /usr/bin/fivelab-hub
+COPY live/fivelab-hub.desktop /usr/share/applications/fivelab-hub.desktop
 COPY live/fivelab-hardware-info.py /usr/bin/fivelab-hardware-info
 COPY live/fivelab-hardware.desktop /usr/share/applications/fivelab-hardware-report.desktop
 COPY live/fivelab-live-startup.sh /usr/bin/fivelab-live-startup
 COPY live/fivelab-live-startup.desktop /etc/xdg/autostart/fivelab-live-startup.desktop
-COPY live/fivelab-setup.desktop /usr/share/applications/fivelab-setup.desktop
+COPY live/fivelab-kcminputrc /etc/skel/.config/kcminputrc
+COPY live/fivelab-pins.js /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js
+
+# Disable upstream Bazzite welcome/announcement autostarts for this branded Live edition.
 COPY live/bazzite-portal.disabled /etc/skel/.config/autostart/bazzite-portal.desktop
 COPY live/bazzite-portal.disabled /etc/xdg/autostart/bazzite-portal.desktop
+COPY live/bazzite-announcement.disabled /etc/skel/.config/autostart/bazzite-announcement.desktop
 COPY live/bazzite-announcement.disabled /etc/xdg/autostart/bazzite-announcement.desktop
-RUN chmod 0755 /usr/bin/fivelab-setup /usr/libexec/fivelab-create-user /usr/bin/fivelab-live-startup /usr/bin/fivelab-hardware-info
+
+RUN chmod 0755 /usr/bin/fivelab-hub /usr/bin/fivelab-live-startup /usr/bin/fivelab-hardware-info
 
 LABEL org.opencontainers.image.title="FiveLab OS Live"
 LABEL org.opencontainers.image.description="FiveLab OS KDE desktop preview booted from USB with temporary RAM overlay"
