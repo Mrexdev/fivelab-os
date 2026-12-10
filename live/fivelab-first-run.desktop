@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=FiveLab OS — Configuration du profil
+Name[fr]=FiveLab OS — Configuration du profil
+Comment=Créer ton profil de session FiveLab OS
+Comment[fr]=Créer ton profil de session FiveLab OS
+Exec=/usr/bin/fivelab-first-run
+Icon=fivelab-os
+Terminal=false
+OnlyShowIn=KDE;
+Categories=Settings;PersonalSettings;
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel
