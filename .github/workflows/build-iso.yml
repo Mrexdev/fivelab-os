@@ -146,7 +146,7 @@ jobs:
           tag="fivelab-live-build-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" release_bundle/* \
             --title "FiveLab OS Live - Build ${GITHUB_RUN_NUMBER}" \
-            --notes "FiveLab OS Live USB : démarre le bureau KDE depuis la clé USB avec une couche temporaire en RAM. Aucun installateur n'est inclus ; les changements de session disparaissent à l'arrêt. Sous Windows, lancer FiveLab-USB-Creator.bat pour télécharger l'image, vérifier son SHA-256 et ouvrir Rufus." \
+            --notes "FiveLab OS Live USB : bureau KDE personnalisé FiveLab avec centre de contrôle, diagnostic matériel et réglages du pavé tactile. Aucun compte n'est nécessaire pour tester le système ; la session temporaire fonctionne depuis la clé avec une couche RAM et ne modifie pas les SSD internes. Les changements disparaissent à l'arrêt. Sous Windows, utiliser FiveLab-USB-Creator.bat pour télécharger l'image, vérifier son SHA-256 et ouvrir Rufus." \
             --latest \
             --target "${GITHUB_SHA}"
 
