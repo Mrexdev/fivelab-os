@@ -336,12 +336,15 @@ class SetupWizard(QMainWindow):
         layout.addWidget(accent_title)
         accent_row = QGridLayout()
         self.accent_buttons = {}
+        self.accent_group = QButtonGroup(self)
+        self.accent_group.setExclusive(True)
         colors = {"Violet":"#9b55ff","Bleu":"#3778ff","Cyan":"#00bedc","Rose":"#eb46b4","Vert":"#41be7d","Orange":"#f0912d"}
         for idx, (name, color) in enumerate(colors.items()):
             button = QPushButton(name)
             button.setObjectName("Choice")
             button.setCheckable(True)
             button.setChecked(name == "Violet")
+            self.accent_group.addButton(button)
             button.setStyleSheet(f"QPushButton {{ border:1px solid {color}; }} QPushButton:checked {{ background:{color}; color:white; }}")
             button.clicked.connect(lambda checked=False, value=name: self._select_accent(value))
             self.accent_buttons[name] = button
@@ -446,14 +449,18 @@ class SetupWizard(QMainWindow):
     def _select_theme(self, theme: str) -> None:
         self.theme_name = theme
         for name, button in self.theme_buttons.items():
+            button.setChecked(name == theme)
             button.setProperty("selected", name == theme)
-            button.setStyle(button.style())
+            button.style().unpolish(button)
+            button.style().polish(button)
 
     def _select_accent(self, accent: str) -> None:
         self.accent_name = accent
         for name, button in self.accent_buttons.items():
+            button.setChecked(name == accent)
             button.setProperty("selected", name == accent)
-            button.setStyle(button.style())
+            button.style().unpolish(button)
+            button.style().polish(button)
 
     def _validate_account(self) -> bool:
         display = self.display_name.text().strip()
@@ -616,6 +623,8 @@ class SetupWizard(QMainWindow):
             self.result_label.setText("✓  Compte Linux créé avec succès.")
             self.stack.setCurrentIndex(3)
             self._update_steps()
+            self.page_title.setText("Ton compte FiveLab est prêt")
+            self.page_subtitle.setText("Déconnecte-toi pour ouvrir ta nouvelle session.")
             QMessageBox.information(self, APP, "Ton compte a été créé. Déconnecte-toi de la session Live actuelle pour ouvrir ta nouvelle session FiveLab.")
         else:
             try:
