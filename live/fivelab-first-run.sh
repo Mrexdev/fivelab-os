@@ -4,12 +4,15 @@
 set -Eeuo pipefail
 umask 077
 
+# Wait for the Plasma desktop and its D-Bus session to finish starting.
+sleep 10
+
 APP_TITLE="FiveLab OS"
 CONFIG_DIR="${HOME}/.config/fivelab"
 PROFILE_FILE="${CONFIG_DIR}/profile.json"
 DONE_FILE="${CONFIG_DIR}/first-run-complete"
 
-command -v kdialog >/dev/null 2>&1 || exit 0
+command -v kdialog >/dev/null 2>&1 || { command -v notify-send >/dev/null 2>&1 && notify-send "FiveLab OS" "L’assistant de profil est indisponible : kdialog n’est pas installé."; exit 0; }
 mkdir -p "$CONFIG_DIR"
 
 # Run only once per Live session. The marker disappears when the RAM overlay is lost.
